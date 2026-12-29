@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Browser Agent Workflow Proposals",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "workflows"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "workflows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "startUrl",
+          "steps",
+          "evidence",
+          "replaySafety"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "startUrl": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "replaySafety": {
+            "enum": [
+              "read_only",
+              "requires_confirmation",
+              "unsafe_do_not_replay",
+              "unknown"
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "action",
+                "target",
+                "expectedOutcome",
+                "evidence"
+              ],
+              "properties": {
+                "action": {
+                  "enum": [
+                    "navigate",
+                    "click",
+                    "fill", "enter",
+                    "select",
+                    "check",
+                    "uncheck",
+                    "wait_for",
+                    "assert_visible",
+                    "assert_text",
+                    "extract"
+                  ]
+                },
+                "target": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "DOM target evidence. For UI actions, include stable selector and/or role+accessibleName, placeholder, name, text, tag and type. For navigate, target may be null and value is destination URL.",
+                  "properties": {
+                    "selector": {
+                      "type": "string"
+                    },
+                    "popup": {"type":"string","maxLength":107},
+                    "role": {
+                      "type": "string"
+                    },
+                    "accessibleName": {
+                      "type": "string"
+                    },
+                    "placeholder": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "tag": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "expectedOutcome": {
+                  "type": "string"
+                },
+                "apiEvidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "sensitive": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "unknowns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

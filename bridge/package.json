@@ -1,0 +1,10 @@
+{
+  "name":"browser-agent-channels",
+  "private":true,
+  "type":"module",
+  "dependencies":{
+    "@larksuiteoapi/node-sdk":"1.78.0",
+    "@wecom/aibot-node-sdk":"1.0.7",
+    "@modelcontextprotocol/sdk":"1.32.2"
+  }
+}

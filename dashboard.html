@@ -1,0 +1,272 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Browser Agent Core 1.0</title><style>
+:root{color-scheme:dark;font-family:Inter,"Microsoft YaHei",system-ui,sans-serif;background:#0b1220;color:#e7edf7}*{box-sizing:border-box}body{margin:0}header{position:sticky;top:0;background:#111b2d;border-bottom:1px solid #293852;padding:16px 24px;display:flex;justify-content:space-between;z-index:3}.brand{font-weight:750}.brand em{color:#88a5ff;font-style:normal}.muted{color:#94a4bc;font-size:12px}.wrap{max-width:1500px;margin:22px auto;padding:0 20px}.grid{display:grid;grid-template-columns:350px 1fr;gap:18px}.card{background:#121e31;border:1px solid #293953;border-radius:14px;padding:17px;margin-bottom:15px}.card h2{font-size:15px;margin:0 0 12px}.label{display:block;color:#aab8ce;font-size:12px;margin:11px 0 6px}input,textarea,select{width:100%;background:#0b1628;border:1px solid #344661;color:#eef3fb;border-radius:8px;padding:10px;font:inherit;font-size:13px}textarea{min-height:70px}button{border:1px solid #435a7a;background:#253b5d;color:#f5f7fc;border-radius:8px;padding:9px 12px;cursor:pointer;font-size:12px}button.primary{background:#466bd8;border-color:#5d7feb}button.green{background:#176a51;border-color:#278568}button.warn{background:#654c22}.row{display:flex;gap:8px}.row>*{flex:1}.status{white-space:pre-wrap;background:#0b1628;padding:10px;border-radius:8px;margin-top:10px;color:#b8c7dc;font-size:12px;line-height:1.55}.hint{font-size:11px;color:#91a2bb;line-height:1.6}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.stat{background:#121e31;border:1px solid #293953;border-radius:12px;padding:13px}.stat b{display:block;font-size:23px}.stat small{color:#91a2bb}.tabs{display:flex;gap:4px;border-bottom:1px solid #2b3a53;overflow:auto}.tab{background:none;border:0;border-radius:0;color:#99a9c1;padding:12px;white-space:nowrap}.tab.active{color:white;border-bottom:2px solid #87a1ff}.toolbar{display:flex;justify-content:space-between;align-items:center;margin:12px 0}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px}td,th{text-align:left;padding:10px 8px;border-bottom:1px solid #293953;vertical-align:top}th{color:#9aabc3;font-weight:500}code{color:#b7cbff;word-break:break-all}.pill{font-size:10px;background:#253a58;padding:3px 7px;border-radius:20px}.good{color:#65d6a6}.bad{color:#ff9d9d}.empty{padding:40px;text-align:center;color:#92a3bb}.detail{white-space:pre-wrap;max-height:400px;overflow:auto;background:#0a1424;padding:12px;border-radius:8px;font:11px/1.55 ui-monospace,monospace}.hidden{display:none}@media(max-width:950px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+section{min-width:0}.empty:has(.flows){text-align:left;padding:0}
+.flow{border-top:1px solid #2b3a53;padding:17px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.flow strong{font-size:15px;color:#eef4ff}.flow .info{flex:1;min-width:220px;overflow-wrap:anywhere;line-height:1.7}
+#replayBox{padding:15px;border-radius:10px;background:#0b1628;margin:10px 0 16px}
+#replayState{font-size:14px;line-height:1.7}#replayBox a,.flows a{color:#92baff;font-size:14px}
+#replayProgress{width:100%;accent-color:#56d7ae;height:8px}button:disabled{opacity:.5;cursor:wait}
+#replayBox .toolbar{gap:12px;flex-wrap:wrap;margin:0 0 10px}
+#replayBox [hidden]{display:none}.flows h3{font-size:13px;color:#b4c4de}.flows .past{padding:9px 0;border-top:1px solid #263750;font-size:13px}
+#aiBox{padding:4px 0}#aiBox h2{font-size:17px}#aiBox h3{font-size:14px;margin:0 0 12px}
+#aiBox .aiStep{padding:15px 0;border-bottom:1px solid #2b3a53}#aiBox .row{align-items:center;flex-wrap:wrap}
+#aiBox button{white-space:nowrap;flex:none}#aiBox .hint{font-size:13px;margin:7px 0;line-height:1.7}
+#aiBox .muted{line-height:1.7}#aiBox input,#aiBox select{min-width:130px}
+#aiBox details{margin:10px 0;font-size:13px}#aiBox summary{cursor:pointer;color:#aac6ff}
+#aiBox .text{line-height:1.75;font-size:14px;overflow-wrap:anywhere}#aiBox .aiStep:last-child{border-bottom:none}
+#aiBox .status:empty{display:none}#aiBox .detail{max-height:280px;margin:9px 0}#aiBox .pill{font-size:12px}
+#aiBox .flag{color:#69e4b2;font-size:12px}.aiLink{color:#a7c4ff}
+#watch{color:#52d7c0;display:inline-flex;align-items:center;text-decoration:none;border:1px solid #287876;padding:7px 12px;border-radius:8px;margin-left:auto;margin-right:18px;white-space:nowrap}#watch:hover{background:#164048}.tabs{flex-wrap:wrap}#debugBox iframe{border:0;width:100%;height:max(650px,74vh);display:block}header{flex-wrap:wrap}
+#open[hidden],#normalOpen[hidden],#modeHint[hidden]{display:none!important}
+#normalOpen{display:block;flex:1;background:#57dfc6;color:#07182a;text-decoration:none;font-weight:700;text-align:center;padding:11px;border-radius:9px}
+#normalOpen:focus-visible{outline:2px solid white}
+#openMode{width:100%;padding:9px;background:#112237;color:#deebff;border:1px solid #344c69;border-radius:8px}
+#modeHint{line-height:1.6;color:#ffdb91;margin:8px 0}
+</style></head><body><header><div class="brand">◈ Browser <em>Agent Core</em> <span class="muted">/ Evidence-first browser intelligence · 1.13.0</span></div><a href="/tools" style="color:#6ae0ca">工具与机器人 ↗</a><a href="/monitor" target="_blank" rel="noopener" id="watch">◉　监控调试 ↗</a><div id="conn" class="muted">Connecting…</div></header><main class="wrap"><div class="grid"><aside>
+<section class="card"><h2>浏览器会话</h2><label class="label">目标 URL</label><input id="url" placeholder="https://your-site.example">
+<label for="openMode" class="label">打开方式 · 按网站记忆</label>
+<select id="openMode"><option value="agent">受控浏览器 · 可录制</option><option value="compat">兼容录制 · WebView2</option><option value="normal">普通浏览器 · 仅访问</option></select>
+<p id="modeHint" class="hint" hidden></p><div class="row" style="margin-top:9px"><a id="normalOpen" hidden target="_blank" rel="noopener noreferrer">普通打开 ↗</a><button id="open" class="primary">打开并采集</button><button id="refresh">刷新页面</button></div><button id="closeSession" style="margin-top:8px">关闭受控窗口</button><div class="status" id="browserStatus">尚未连接</div><div hidden id="compareBox"><a id="compareLink" target="_blank" rel="noopener noreferrer" style="color:#55e5c7">普通浏览器对照 ↗</a><p class="hint">在控制台所在浏览器中打开原入口，不采集、不回放。只保留网址路径。</p></div><p class="hint">使用独立的 Browser Agent 配置目录。请在弹出的浏览器中自行登录；登录凭证不会进入模型交接包。</p></section>
+<section class="card"><h2>网站探索</h2><label class="label">同域页面探索上限</label><div class="row"><input id="pages" type="number" min="1" max="50" value="3"><button id="explore" class="primary">探索网站</button></div><button id="harvest" style="width:100%;margin-top:8px">只采集当前页 HTML / JS / CSS</button><div class="status" id="exploreStatus">探索会访问同域链接并保存页面快照。需要源码时点上方单独采集。，并监听网络请求。不会自动提交表单。</div></section>
+<section class="card"><h2>行为录制</h2><label class="label">工作流名称</label><input id="wfName" value="新业务流程"><label class="label"><input style="width:auto" type="checkbox" id="captureShots"> 点击前后截图（可选，较慢）</label><div class="row" style="margin-top:9px"><button id="recStart" class="green">开始录制</button><button id="recStop" class="warn">停止并保存</button></div><div class="status" id="recordStatus">未录制。开始时的页面会被锁定为工作流起点。</div><p class="hint">每次行为会采集目标元素特征、页面前后 DOM 快照、URL、附近网络请求候选。输入密码、Token、验证码等敏感字段不会记录值。</p></section>
+<section class="card"><h2>XPath / CSS 数据标注</h2><label class="label">选择器类型</label><select id="selType"><option value="xpath">XPath</option><option value="css">CSS Selector</option></select><label class="label">当前页面元素路径</label><textarea id="selector" placeholder="//*[@id='revenue'] 或 #revenue"></textarea><label class="label">业务含义</label><input id="meaning" placeholder="例如：广告转化率"><div class="row" style="margin-top:8px"><button id="preview">预览匹配</button><button id="annotate" class="primary">保存标注</button></div><div id="selStatus" class="status">录制中保存 XPath 会加入取值步骤。也可在受控网页点「＋ 取值」。</div></section>
+<section class="card"><h2>模型交接包</h2><p class="hint">可直接用 DeepSeek 分析，或导出 ZIP 供其他模型离线分析。分享前请检查业务数据。</p><button id="export" class="primary" style="width:100%">生成并下载模型分析包</button><div class="status" id="handoffStatus">等待导出</div><label class="label">模型返回的 workflow-proposals.json（可选导入）</label><textarea id="proposalJson" placeholder="粘贴模型返回的完整 JSON"></textarea><button id="importProposal" style="width:100%;margin-top:8px">校验并导入模型工作流</button></section>
+</aside><section>
+<div class="stats"><div class="stat"><b id="apiCount">0</b><small>当前站点请求组</small></div><div class="stat"><b id="behaviorCount">0</b><small>行为事件</small></div><div class="stat"><b id="workflowCount">0</b><small>已保存工作流</small></div><div class="stat"><b id="assetCount">0</b><small>静态资源</small></div></div>
+<div class="card"><div class="tabs"><button class="tab active" data-tab="ai">DeepSeek 分析</button><button class="tab" data-tab="apis">API 探索</button><button class="tab" data-tab="behaviors">交互轨迹</button><button class="tab" data-tab="workflows">工作流回放</button><button class="tab" data-tab="tests">API 测试</button><button class="tab" data-tab="debug">监控调试</button></div><div class="toolbar"><span id="hint" class="muted">捕获到的请求是原始证据；用途与参数语义留给模型根据证据分析。</span><button id="reload">刷新</button></div><div id="debugBox" hidden></div><div id="aiBox">
+<div class="aiStep">
+<div class="toolbar"><h2>DeepSeek · 网站分析</h2><span class="pill" id="aiBadge">正在检查配置</span></div>
+<div class="row"><input type="password" id="dsKey" autocomplete="off" aria-label="DeepSeek API Key" placeholder="DeepSeek API Key（只保留在本次服务内存）">
+<select id="dsModel" aria-label="模型" style="max-width:200px"><option value="deepseek-flash">DeepSeek Flash</option><option value="deepseek-v4-pro">DeepSeek V4 Pro</option><option value="deepseek-v4-flash">V4 Flash</option><option value="deepseek-chat">Chat</option></select>
+<button class="primary" id="dsSave">验证并启用</button><button id="dsClear">清除</button></div>
+<div class="hint">密钥只发往 DeepSeek 官方接口。不写入项目或报告。<a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noreferrer" class="aiLink">获取密钥 ↗</a></div>
+<div id="dsNotice" class="status" role="status"></div></div>
+<div class="aiStep">
+<h3>跨站 AI 任务 · 选择录制，推断列表</h3>
+<div id="adaptiveBox"></div>
+</div><div class="aiStep">
+<h3>旧版 V2EX 固定规则 · 仅题目和正文</h3>
+<p class="hint">只发送你的要求、去掉正文的录制步骤和首页结构摘要。不会发送登录信息。当前页按主题去重，每批最多 50 条。</p>
+<div class="row"><b>参考工作流（单选）</b><button id="agentReload">刷新录制</button></div>
+<div id="agentSources" style="max-height:195px;overflow:auto;margin:10px 0" aria-label="参考工作流"></div>
+<textarea id="agentGoal"  maxlength="260" placeholder="例如：照着我上一次录制，从上往下继续采集 3 个帖子，保存题目和正文。"></textarea>
+<div class="row" style="margin:12px 0"><label>本轮目标（帖） <input id="agentLimit" type="number" min="1" max="50" value="5" style="width:70px;min-width:0"></label>
+<button id="agentAsk" class="primary">交给 DeepSeek 规划</button><button id="agentRun" class="green" disabled>确认并执行</button>
+<button id="agentStop" hidden>停止回放</button></div>
+<div class="hint" id="agentHint"></div>
+<div id="agentResponse" hidden><a id="agentLog" class="aiLink" target="_blank" rel="noopener">查看本次模型请求与回复 ↗</a><pre class="detail" id="agentRaw"></pre></div>
+<details id="recentAI"><summary>历史模型回复 · 对照原要求和发送数量</summary><div id="recentRows" style="max-height:300px;overflow:auto"></div></details>
+<details id="agentHistory"><summary>本会话各轮明细 · 查看模型原文、条数与分轮下载</summary><div id="agentHistoryRows" style="max-height:280px;overflow:auto"></div></details>
+<div id="agentStatus"   role="status" class="status" style="white-space:pre-wrap"></div>
+<details id="agentDetails" hidden><summary>查看模型消息、规则和候选帖子</summary><pre class="detail" id="agentPayload"></pre></details>
+<div id="agentResults" hidden><a class="aiLink" id="agentDownload" download="this-run.json">只下载本轮 JSON ↓</a>　<a class="aiLink" href="/topics/results?download=1" download>下载本次会话全部帖子 JSON ↓</a><pre class="detail" id="agentRows"></pre></div>
+</div><div class="aiStep">
+<h3>01　采集页面与请求</h3>
+<p class="hint">在左侧填网址，点「打开并采集」。如需登录，请手动完成。分析整个业务流程时，先开始录制，演示一次操作，再停止并保存。</p>
+<div class="row"><select id="recordingChoice" aria-label="分析范围"><option value="">当前网站 · 不含录制</option></select>
+<button id="lastRecording">使用最近录制</button></div>
+<label class="label" for="aiGoal">你想了解什么？</label><textarea id="aiGoal" maxlength="400" placeholder="例如：说明商品列表如何加载，解释每个请求的用途，并根据我的录制生成浏览流程。"></textarea>
+<div class="row" style="margin:10px 0"><button id="aiPreview" class="primary">预览采集摘要</button><span id="aiCounts" class="muted"></span></div>
+<details id="summaryDetails" hidden><summary>核对将发给 DeepSeek 的内容</summary><pre class="detail" id="aiPacket"></pre></details>
+</div>
+<div class="aiStep">
+<h3>02　分析与生成</h3>
+<p class="hint">只发送预览的页面标签、请求路径与字段名、动作描述和目标，不发送截图、请求正文或输入值。请确认摘要无敏感业务信息。调用会消耗 DeepSeek 额度。</p>
+<button class="green" id="aiSend" disabled>发送摘要并分析</button>
+<details id="localBox" hidden><summary>无需模型：手选终点，生成本地检查流程</summary>
+<p class="hint">只使用本机录制的动作和你选定的终点文字，不调用 DeepSeek。没有录制时只检查当前页。</p>
+<div class="row"><select id="localCheck" aria-label="要验证的终点"></select><button id="localImport">生成并导入本地检查</button></div></details>
+<div id="analysisStatus"  class="status" role="status"></div></div>
+<div class="aiStep" id="aiOutput" hidden>
+<h3>03　分析结果与回放提案</h3>
+<div id="aiResult" class="text"></div>
+<div class="row" style="margin-top:14px"><button id="aiImport" class="green">导入到工作流回放</button><button id="aiDownload">下载工作流 JSON</button><button id="aiReport">下载分析结果</button></div>
+</div>
+</div><div id="replayBox">
+<div class="toolbar"><b id="replayState" role="status">准备就绪</b><a hidden id="reportLink" target="_blank" rel="noopener">查看本次报告 ↗</a>
+<button id="cancel" hidden>停止并关闭回放页</button></div>
+<progress id="replayProgress" value="0" max="10"></progress>
+<div class="toolbar" style="margin:12px 0 0"><span class="muted">如需登录，请在弹出的浏览器中完成，之后自动继续。</span>
+<button id="chooseFile">导入工作流 JSON</button><input type="file" id="proposalFile" accept=".json,application/json" hidden></div>
+<div class="toolbar"><button id="topicFeed">V2EX 动态列表</button><a href="/topics/results?download=1" download>题目 + 正文 JSON ↓</a><button id="viewTags">查看标签数据</button><a href="/tag-values?download=1" download>导出本次标签 JSON ↓</a></div>
+<div id="fileState"  class="muted" aria-live="polite"></div></div><div id="panel"  class="empty">启动浏览器并探索网站。</div></div><div id="detailCard" class="card hidden"><div class="toolbar"><b id="detailTitle">详情</b><button id="detailClose">关闭</button></div><div id="detail" class="detail"></div></div>
+</section></div></main><script>
+const $=id=>document.getElementById(id);let observed=[];let tab='ai',apis=[],behaviors=[],workflows=[],tests=[];const req=async(url,opts={})=>{const r=await fetch(url,{headers:{'content-type':'application/json'},...opts});const x=await r.json().catch(()=>({}));if(!r.ok)throw Error(x.error||r.statusText);return x};const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const put=(id,value)=>{const el=$(id),text=String(value);if(el.textContent!==text)el.textContent=text};
+// Only applies to opening the typed URL. Never drive a regular browser tab.
+const openingModes=new Map();
+const compatibilityOrigins=new Set(['https://web3.52pokemon.cc','https://web1.52pokemon66.cc']);
+function httpEntry(value){
+  try{
+    const u=new URL(value);
+    if(['http:','https:'].includes(u.protocol)&&!u.username&&!u.password)return u;
+  }catch{}
+}
+function rememberMode(origin,mode){
+  openingModes.set(origin,mode);
+  try{localStorage.setItem('ba.mode2:'+origin,mode)}catch{}
+}
+function preferredMode(origin){
+  let mode=openingModes.get(origin);
+  if(!mode)try{mode=localStorage.getItem('ba.mode2:'+origin)}catch{}
+  return ['normal','agent','compat'].includes(mode)?mode:compatibilityOrigins.has(origin)?'compat':'agent';
+}
+function renderOpening(){
+  const u=httpEntry($('url').value);
+  const normal=!!u&&preferredMode(u.origin)==='normal';
+  const compat=!!u&&preferredMode(u.origin)==='compat';
+  const conflict=!!u&&compatibilityOrigins.has(u.origin);
+  $('openMode').disabled=!u;
+  $('openMode').value=normal?'normal':compat?'compat':'agent';
+  put('open',compat?'打开兼容录制':'打开并采集');
+  $('open').hidden=normal;
+  $('normalOpen').hidden=!normal;
+  if(normal)$('normalOpen').href=u.href;
+  else $('normalOpen').removeAttribute('href');
+  $('modeHint').hidden=!normal&&!conflict&&!compat;
+  put('modeHint',compat?'登录后在窗口顶部开始录制。支持输入查询、筛选、拾取 XPath、新标签回放。录制值保存在本机。点「调试面板」查看元素和开启网络诊断。':(conflict?'该站在受控窗口曾反复跳转。':'')+
+    (normal?'在当前浏览器新标签页打开，不采集、不录制、不回放。':'建议使用兼容录制。'));
+}
+$('url').addEventListener('input',renderOpening);
+$('url').addEventListener('change',renderOpening);
+$('openMode').addEventListener('change',()=>{
+  const u=httpEntry($('url').value);
+  if(u)rememberMode(u.origin,$('openMode').value);
+  renderOpening();
+});
+let lastPausedEntry;
+function rememberPause(h){
+  const entry=h.navigationPause&&h.pausedEntry||'';
+  if(entry===lastPausedEntry)return;
+  lastPausedEntry=entry;
+  const u=httpEntry(entry);
+  if(!u)return;
+  compatibilityOrigins.add(u.origin);
+  rememberMode(u.origin,'compat');
+  renderOpening();
+}
+renderOpening();
+let refreshing=false,refreshQueued=false,renderedKey,previousProgress;
+async function refresh(background=false){
+  if(refreshing){if(background!==true)refreshQueued=true;return}
+  refreshing=true;
+  try{
+    const h=await req('/health');
+    if(background!==true||h.counts?.workflows!==workflows.length||h.counts?.behaviors!==behaviors.length){
+      [apis,behaviors,workflows,tests,historyRows]=await Promise.all([req('/apis'),req('/behaviors'),req('/workflows'),req('/api-tests'),req('/workflow-runs')]);
+    }
+    observed=h.observed||[];
+    put('conn','● 本地服务已连接');
+    put('apiCount',observed.length);put('behaviorCount',behaviors.length);
+    put('workflowCount',workflows.length);put('assetCount',h.counts?.assets??'—');
+    const wf=h.activeWorkflow;
+    put('browserStatus',h.compatible?'兼容录制 · '+h.compatible.origin+'\n'+h.compatible.message+(h.compatible.diagnostics?'\n网络诊断中 · 已响应 '+h.compatible.responses+' 次':''):h.navigationPause||(h.browser?h.browser.name+' '+h.browser.version+'\n'+
+      (wf?'录制中 · '+wf.name+' ('+wf.steps+' 步)':'已连接 · 未录制'):'等待打开网址'));
+    rememberPause(h);
+    $('browserStatus').classList.toggle('bad',!!h.navigationPause);
+    const compare=!!h.navigationPause&&/^https?:\/\//i.test(h.pausedEntry||'');
+    $('compareBox').hidden=!compare;
+    if(compare)$('compareLink').href=h.pausedEntry;
+    else $('compareLink').removeAttribute('href');
+    put('recordStatus',wf?(h.navigationPause?'录制已中断，请停止并保存。':'录制中：'+wf.name+'\n起点：'+wf.startUrl+'\n动作：'+wf.steps):'未录制');
+    for(const id of ['refresh','recStart','explore','harvest'])$(id).disabled=!!(h.navigationPause||h.compatible);
+    window.updateChoices?.(workflows);
+    if(viewKey()!==renderedKey)render();
+    else if(tab==='workflows'){
+      for(const b of $('panel').querySelectorAll('[data-play]')){
+        const wf=workflows.find(w=>w.id===b.dataset.play);
+        const disabled=!!(busy||h.navigationPause||wf?.replaySafety==='unsafe_do_not_replay');
+        if(b.disabled!==disabled)b.disabled=disabled;
+      }
+    }
+  }catch(e){put('conn','● '+e.message)}
+  finally{refreshing=false;if(refreshQueued){refreshQueued=false;await refresh()}}
+}
+function detail(title,obj){$('detailCard').classList.remove('hidden');$('detailTitle').textContent=title;$('detail').textContent=JSON.stringify(obj,null,2)}
+function viewKey(){
+    const view=tab==='workflows'?[workflows,historyRows,busy]:tab==='apis'?observed:tab==='behaviors'?behaviors:tab==='tests'?tests:null;
+    return JSON.stringify([tab,view]);
+}
+function render(){renderedKey=viewKey();$('aiBox').hidden=tab!=='ai';$('panel').hidden=tab==='ai'||tab==='debug';$('debugBox').hidden=tab!=='debug';window.updateChoices?.(workflows);$('replayBox').hidden=tab!=='workflows';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));const p=$('panel');if(tab==='debug'){$('hint').textContent='日志在后台持续记录，右上角可打开独立窗口。';if(!$('debugBox').firstChild){const f=document.createElement('iframe');f.src='/monitor?embed=1';f.title='监控调试';$('debugBox').append(f)}return}if(tab==='ai'){$('hint').textContent='从新网址开始：采集 → 预览 → 分析 → 审核回放';return}if(tab==='apis'){ $('hint').textContent='当前站点 · 仅显示页面实际发出的 Fetch / XHR 请求摘要，最多 24 组。';p.innerHTML=(observed.length?`<div class="tablewrap"><table><thead><tr><th>方法</th><th>请求路径</th><th>状态</th><th>次数</th><th>响应字段名</th></tr></thead><tbody>${observed.map(x=>`<tr><td>${esc(x.method)}</td><td><code>${esc(x.path)}</code></td><td>${esc(x.status)}</td><td>${esc(x.calls)}</td><td>${esc((x.responseKeys||[]).join(', ')||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">尚未观察到动态请求，试试在受控浏览器中切换页面。</p>')+'<h3 style="font-size:14px;margin-top:24px">录制与探索期间的请求记录 · 本次会话</h3>'+(apis.length?`<div class="tablewrap"><table><thead><tr><th>Method</th><th>Endpoint</th><th>HTTP</th><th>类型候选</th><th>操作</th></tr></thead><tbody>${apis.map(a=>`<tr><td>${esc(a.method)}</td><td><code>${esc(a.endpointKey||a.url)}</code></td><td>${a.status??'—'}</td><td><span class="pill">${esc(a.classification)}</span></td><td><button onclick="showApi('${a.id}')">证据详情</button>${['GET','HEAD','OPTIONS'].includes(a.method)?` <button class="green" onclick="testApi('${a.id}',false)">API 测试</button>`:` <button class="warn" onclick="testApi('${a.id}',true)">确认后测试</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">尚无录制或探索请求。</div>')}else if(tab==='behaviors'){$('hint').textContent='每个动作关联 before/after DOM 快照、截图及时间窗口内 API 候选。候选不是已证明因果。';p.innerHTML=behaviors.length?`<div class="tablewrap"><table><thead><tr><th>时间</th><th>行为</th><th>目标元素</th><th>页面</th><th>证据</th></tr></thead><tbody>${behaviors.slice().reverse().map(b=>`<tr><td>${esc(b.timestamp)}</td><td>${esc(b.kind)}</td><td><code>${esc(b.target?.selector||'')}</code><br>${esc(b.target?.text||'')}</td><td><code>${esc(b.url)}</code></td><td>${esc(b.trace?.before||'')}<br>${esc(b.trace?.after||'')}<br>API候选 ${b.trace?.networkRequestIds?.length||0}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">暂无行为。开始录制后在受控浏览器操作。</div>'}else if(tab==='workflows'){renderFlows(p)}else{$('hint').textContent='API 测试是携带本次浏览器会话的原始认证信息独立发送请求；变更类请求必须明确确认。';p.innerHTML=tests.length?`<div class="tablewrap"><table><thead><tr><th>时间</th><th>接口</th><th>结果</th><th>耗时</th><th>响应</th></tr></thead><tbody>${tests.slice().reverse().map(t=>`<tr><td>${esc(t.testedAt)}</td><td><code>${esc(t.url)}</code></td><td class="${t.ok?'good':'bad'}">${t.status||'ERROR'}</td><td>${t.durationMs} ms</td><td><button onclick="showTest('${t.id}')">详情</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">暂无 API 测试结果。</div>'}}
+window.showApi=id=>detail('API capture',apis.find(x=>x.id===id));window.showWorkflow=id=>detail('Workflow evidence',workflows.find(x=>x.id===id));window.showTest=id=>detail('API test',tests.find(x=>x.id===id));window.testApi=async(id,confirmSideEffects)=>{if(confirmSideEffects&&!confirm('该请求可能修改业务数据。请确认它是安全、只读或可控测试操作。继续？'))return;try{const x=await req('/apis/'+id+'/test',{method:'POST',body:JSON.stringify({confirmSideEffects})});detail('API test result',x);tab='tests';await refresh()}catch(e){alert(e.message)}};
+let busy=false,historyRows=[];
+$('viewTags').onclick=async()=>{
+  const rows=await req('/tag-values');
+  detail('本次会话的标签 · '+rows.length+' 次取值',rows.length?rows.slice().reverse():'尚无数据，请在录制中点「＋ 取值」');
+};
+function renderFlows(p){
+  $('hint').textContent='选择已保存的流程，或直接运行内置的作业预览。';
+  p.innerHTML=`<div class="flows">`+workflows.map(w=>`
+    <div class="flow"><div class="info">
+      <strong>${esc(w.name)}</strong><br>
+      <span class="pill">${w.driver==='webview2'?'兼容录制':w.bundled?'内置提案':w.status==='model-proposed'?'模型导入':w.status==='interrupted'?'录制中断':'手动录制'}</span>
+      <span class="muted">${w.steps.length} 步 · ${esc(w.replaySafety||'录制动作')} · ${esc(w.startUrl)}</span>
+    </div>
+    ${w.status==='recorded'&&!w.sourceId?'<button data-list="'+esc(w.id)+'">列表编排</button>':''}
+    <button data-view="${esc(w.id)}">查看步骤</button>
+    <button class="green" data-play="${esc(w.id)}" ${busy||($('refresh').disabled&&w.driver!=='webview2')||w.replaySafety==='unsafe_do_not_replay'?'disabled':''}>开始回放</button></div>`).join('')+
+    (historyRows.length?'<h3>本次会话 · 回放记录</h3>'+historyRows.slice(0,8).map(r=>`
+      <div class="past"><b class="${r.ok?'good':'bad'}">${r.ok?'通过':'未通过'}</b>　${esc(new Date(r.startedAt).toLocaleTimeString())}　${esc(r.name)}　
+      ${r.reportUrl?'<a href="'+esc(r.reportUrl)+'" target="_blank" rel="noopener">查看报告 ↗</a>':''}</div>`).join(''):'')+'</div>';
+  p.querySelectorAll('[data-play]').forEach(el=>el.onclick=()=>runWorkflow(el.dataset.play));
+  p.querySelectorAll('[data-list]').forEach(el=>el.onclick=()=>{
+    const w=workflows.find(w=>w.id===el.dataset.list);
+    if(w?.driver==='webview2'&&w.startUrl==='https://www.v2ex.com/')window.openTopics(w.id);
+    else window.openList(el.dataset.list);
+  });
+  p.querySelectorAll('[data-view]').forEach(el=>el.onclick=()=>showWorkflow(el.dataset.view));
+}
+async function progress(){
+  try{
+    const s=await req('/workflow-status');
+    if(s.phase==='passed'||s.phase==='failed'){
+      const runKey=s.workflowId+':'+s.phase+':'+(s.reportUrl||'')+':'+s.finishedAt;
+      if(window.lastRunKey!==runKey){window.lastRunKey=runKey;await refresh()}
+    }
+    const signature=JSON.stringify(s);if(signature===previousProgress&&busy===s.active)return;previousProgress=signature;
+    const msg={blocked:s.prompt,verification:s.prompt||'等待人工验证',idle:'准备就绪',starting:'正在打开浏览器…',login:s.prompt||'等待人工登录 · 请在回放页完成登录',
+      running:'正在执行 '+s.step+' / '+s.total+' · '+s.action,passed:'回放通过 · '+s.passed+' / '+s.total+' 步',
+      failed:'回放失败 · '+(s.error||'查看诊断记录')};
+    const counts=s.requested?'已保存 '+(s.saved||0)+' / '+s.requested+' 帖 · ':'';
+    $('replayState').textContent=counts+(s.phase==='passed'&&s.requested&&s.saved<s.requested?'本页可用不足':msg[s.phase]||'正在执行');
+    $('replayState').className=s.phase==='passed'?'good':s.phase==='failed'?'bad':'';
+    $('replayProgress').max=s.total||1;
+    $('replayProgress').value=s.passed??Math.max(0,(s.step||0)-1);
+    $('reportLink').hidden=!s.reportUrl;
+    if(s.reportUrl) $('reportLink').href=s.reportUrl;
+    $('cancel').hidden=!s.active;
+    if(busy!==s.active){busy=s.active;render()}
+  }catch{}
+}
+window.runWorkflow=async id=>{
+  const wf=workflows.find(w=>w.id===id);
+  if(!wf||busy)return;
+  const risk=wf.replaySafety!=='read_only';
+  if(!confirm(wf.name+' · '+(wf.format==='v2ex-feed-v1'?'每条 ':'')+wf.steps.length+' 步\n'+wf.startUrl+'\n'+(risk?'可能产生实际修改。请核对动作并明确确认继续。':'将真实点击页面，继续回放？')))return;
+  busy=true;render();$('replayState').textContent='正在启动…';
+  try{
+    const r=await req('/workflows/'+encodeURIComponent(id)+'/replay',{method:'POST',body:JSON.stringify({confirmRisk:risk})});
+    if(!r.reportUrl) detail('回放结果',r);
+  }catch(e){$('fileState').textContent=e.message}
+  finally{await progress();await refresh()}
+};
+$('chooseFile').onclick=()=>$('proposalFile').click();
+$('proposalFile').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    const payload=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
+    const r=await req('/workflows/import',{method:'POST',body:JSON.stringify(payload)});
+    $('fileState').textContent='已导入 '+r.imported+' 条工作流，请先核对步骤。';
+    await refresh();
+  } catch(err){$('fileState').textContent='导入失败：'+err.message}
+  finally{e.target.value=''}
+};
+$('cancel').onclick=async()=>{if(confirm('只关闭回放标签页并停止本次回放？'))await req('/replay/cancel',{method:'POST',body:'{}'}).catch(e=>alert(e.message))};
+setInterval(progress,700);progress();
+document.querySelectorAll('.tab').forEach(x=>x.onclick=()=>{tab=x.dataset.tab;render()});$('open').onclick=async()=>{
+  if($('open').hidden)return;
+  try{await req('/browser/open',{method:'POST',body:JSON.stringify({url:$('url').value,mode:$('openMode').value})});await refresh()}
+  catch(e){alert(e.message)}
+};
+$('refresh').onclick=async()=>{try{await req('/browser/refresh',{method:'POST',body:'{}'});await refresh()}catch(e){alert(e.message)}};$('explore').onclick=async()=>{try{$('exploreStatus').textContent='探索中…';const x=await req('/explore',{method:'POST',body:JSON.stringify({maxPages:Number($('pages').value)})});$('exploreStatus').textContent=JSON.stringify(x,null,2);await refresh()}catch(e){$('exploreStatus').textContent=e.message}};$('harvest').onclick=async()=>{try{$('exploreStatus').textContent=JSON.stringify(await req('/assets/harvest',{method:'POST',body:'{}'}),null,2);await refresh()}catch(e){alert(e.message)}};$('recStart').onclick=async()=>{try{const x=await req('/recording/start',{method:'POST',body:JSON.stringify({name:$('wfName').value,screenshots:$('captureShots').checked})});await refresh()}catch(e){alert(e.message)}};$('recStop').onclick=async()=>{try{const x=await req('/recording/stop',{method:'POST',body:'{}'});$('recordStatus').textContent=`Saved ${x.name}: ${x.steps.length} steps`;tab='workflows';await refresh()}catch(e){alert(e.message)}};$('preview').onclick=async()=>{try{$('selStatus').textContent=JSON.stringify(await req('/selectors/preview',{method:'POST',body:JSON.stringify({selector:$('selector').value,type:$('selType').value})}),null,2)}catch(e){$('selStatus').textContent=e.message}};$('annotate').onclick=async()=>{try{$('selStatus').textContent=JSON.stringify(await req('/selectors/annotate',{method:'POST',body:JSON.stringify({selector:$('selector').value,type:$('selType').value,description:$('meaning').value})}),null,2);await refresh()}catch(e){$('selStatus').textContent=e.message}};$('importProposal').onclick=async()=>{try{const payload=JSON.parse($('proposalJson').value);const x=await req('/workflows/import',{method:'POST',body:JSON.stringify(payload)});$('handoffStatus').textContent='Imported '+x.imported+' workflow(s). Review safety before replay.';tab='workflows';await refresh()}catch(e){$('handoffStatus').textContent='Import failed: '+e.message}};$('export').onclick=async()=>{try{const x=await req('/handoff/export',{method:'POST',body:'{}'});$('handoffStatus').textContent=JSON.stringify(x.manifest,null,2);location.href=x.download}catch(e){$('handoffStatus').textContent=e.message}};$('reload').onclick=refresh;$('detailClose').onclick=()=>$('detailCard').classList.add('hidden');setInterval(()=>refresh(true),4000);refresh();
+</script><script src="/ai-panel.js"></script><script src="/list-panel.js"></script><script src="/topics.js"></script><script type="module" src="/assistant.js"></script><script type="module" src="/adaptive.js"></script></body></html>

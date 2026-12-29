@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>监控调试 · Browser Agent</title>
+<link rel="stylesheet" href="/monitor.css"><script defer src="/monitor.js"></script>
+</head><body>
+<header>
+<div class="identity"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" stroke="currentColor"/><path d="M5 16h6l3-8 4 16 3-8h6" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+<div><small>BROWSER AGENT</small><h1>监控调试</h1></div></div>
+<div id="health" role="status">正在连接…</div>
+<div class="actions"><select id="session" aria-label="会话"></select><a id="export" download>导出 JSONL ↓</a></div>
+</header>
+<nav id="areas" aria-label="分类"></nav>
+<div class="tools">
+<input id="query" placeholder="搜索网址、步骤、消息或 ID" type="search" aria-label="搜索日志">
+<select id="netScope" aria-label="网络来源" hidden><option value="">全部来源</option><option value="both">兼容窗口</option><option>操作页</option><option>回放页</option></select>
+<select id="level" aria-label="状态"><option value="">全部状态</option><option value="problem">异常与警告</option><option value="fail">仅失败</option><option value="ok">成功</option><option value="start">开始</option></select>
+<button id="trace" hidden></button>
+<button id="model" title="优先定位最近实际发送的请求；从未发送时定位预览">最近模型请求 ↗</button>
+<button id="pause">暂停显示</button>
+<button id="follow" class="active">跟随最新</button>
+</div>
+<main>
+<section>
+<div class="cap"><h2>事件时间线</h2><span id="count"></span></div>
+<div id="events" tabindex="0" aria-label="事件时间线"></div>
+</section>
+<section id="inspect">
+<div class="cap"><h2>事件详情</h2><button id="same">同一操作</button><button id="copy">复制 JSON</button></div>
+<div id="meta"></div>
+<div id="tabs"></div>
+<div id="data"><pre id="json">选择一条事件查看详情</pre></div>
+</section>
+</main>
+<footer><span id="note">本机日志 · 已过滤鉴权头、输入值及网址查询值，分享前请复核业务文本。</span><span id="tail"></span></footer>
+</body></html>

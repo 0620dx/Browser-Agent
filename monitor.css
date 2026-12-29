@@ -1,0 +1,40 @@
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#0a101b;--card:#101a29;--line:#233349;--muted:#98acc4;--bright:#51dfc6;--txt:#e1eaf6;--mono:"Cascadia Mono",Consolas,monospace}
+body{background:var(--bg);color:var(--txt);margin:auto;max-width:2000px;height:100dvh;padding:0 clamp(10px,2vw,32px);font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;display:flex;flex-direction:column}
+header,.identity,.actions,.tools,nav,.cap,footer,#tabs,.row{display:flex;align-items:center;gap:10px}
+header{padding:20px 0;gap:20px;flex-wrap:wrap}svg,small,#health{color:var(--bright)}
+.identity{line-height:1.15}small{font:600 10px var(--mono);letter-spacing:1.6px}
+h1,h2{margin:0;font-weight:600}h1{font-size:21px}h2{font-size:14px}
+.actions,#count,#same{margin-left:auto}
+button,a,input,select{color:var(--txt);background:#141f31;border:1px solid #2b3b52;border-radius:7px;padding:8px 12px;font:inherit;font-size:13px;line-height:18px;cursor:pointer;white-space:nowrap;text-decoration:none}
+input{cursor:text;min-width:120px;flex:1}input::placeholder{color:var(--muted)}
+button:hover,a:hover,select:hover{background:#21334b}button.active,a:hover,#model{color:var(--bright);border-color:#2f776e;background:#113335}
+button:disabled{opacity:.5;cursor:default}
+nav{border-bottom:1px solid var(--line);gap:4px;overflow-x:auto;flex-shrink:0}
+nav button,#tabs button{border:none;background:none;color:var(--muted);border-radius:0;padding:10px 14px;border-bottom:2px solid transparent}
+nav button.active,#tabs button.active{background:none;border-color:var(--bright)}
+nav b{margin-left:8px;font:12px var(--mono);opacity:.86}
+.tools{padding:15px 0;flex-wrap:wrap}
+main{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:14px;min-height:0;flex:1}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.cap{min-height:48px;padding:0 16px;border-bottom:1px solid var(--line)}
+.cap button{padding:4px 10px;color:#bfcee0;background:none;font-size:12px}
+#events,#data{min-height:0;overflow:auto;flex:1;scrollbar-color:#3b506a transparent}
+.row{width:100%;border-radius:0;background:none;border:none;border-bottom:1px solid #1c2a3d;text-align:left;padding:12px 14px;border-left:3px solid transparent}
+.row.selected{background:#183144;border-left-color:var(--bright)}
+.row time,.timing,#count,#health,footer,.sub,.tag,#tail{font-size:12px;color:var(--muted)}
+.row time,.timing,.sub,#count,#tail{font-family:var(--mono)}
+.row time{min-width:63px}.sub,.title{display:block;overflow:hidden;text-overflow:ellipsis}
+.label{flex:1;min-width:0}.sub{margin-top:3px}.tag{padding:1px 6px;border-radius:4px;color:#b4c8ff;background:#243457}
+.tag.explore,.tag.record{color:#c6aefb;background:#2c2647}.tag.replay,.tag.model{color:#66e0ce;background:#133934}
+.timing{text-align:right;display:grid}
+.ok,#health.ok{color:#5be0bc}.fail,#health.fail{color:#ff8589}.warn,#health.warn{color:#ffbf76}.start{color:#8bb8ff}.info{color:#9eafc6}
+#meta{padding:16px 18px 12px;overflow-wrap:anywhere;max-height:30%;overflow:auto}
+#meta strong{font-size:16px}#meta p{color:var(--muted);font:12px/1.7 var(--mono);margin:6px 0 0}
+#meta a{display:inline-block;margin-top:7px;padding:3px 9px}
+#tabs{gap:0;overflow-x:auto;flex-shrink:0}#tabs button{padding:7px 12px}
+#data{background:#0c1523;border-top:1px solid var(--line)}
+pre{padding:16px 19px;color:#cde2ef;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.72 var(--mono),"Microsoft YaHei",sans-serif}
+footer{justify-content:space-between;padding:12px 0} .empty{padding:35px 16px;text-align:center;color:var(--muted)}
+body.embed{padding:0 8px}body.embed header{padding:8px 0}body.embed .identity{display:none}
+@media(max-width:1050px){nav button{padding:9px 8px}.row{gap:6px;padding:10px 7px}.tools{gap:5px}.tools>*{padding:7px 8px}header{gap:9px}.row time{min-width:auto;font-size:11px}}
+@media(max-width:780px){body{height:auto}main{display:flex;flex-direction:column}section{height:49vh;min-height:340px}.actions{margin-left:0;flex-wrap:wrap}nav{min-height:42px}header{padding:12px 0}.tools input{flex-basis:55%}#tail{display:none}#events time{display:none}}

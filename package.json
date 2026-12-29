@@ -1,0 +1,19 @@
+{
+  "name": "browser-agent-core",
+  "version": "1.13.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first browser evidence capture, API discovery/testing, behavior tracing, model handoff and workflow replay",
+  "scripts": {
+    "mcp": "node bridge/mcp.js",
+    "start": "node src/server.js",
+    "check": "node --check src/server.js && node --check src/engine.js && node --check src/store.js && node --check src/security.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "playwright": "^1.58.0"
+  }
+}

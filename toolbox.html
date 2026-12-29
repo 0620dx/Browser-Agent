@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工具与机器人 · Browser Agent</title>
+<style>
+*{box-sizing:border-box}body{color:#e7eefb;background:#0a1322;font:15px/1.65 "Microsoft YaHei",sans-serif;margin:0}main{max-width:1000px;margin:auto;padding:32px 20px}
+h1,h2,h3,p{margin:0 0 12px}h1{font-size:26px}h2{font-size:18px}h3{font-size:15px}small,p{color:#aabdd7}small{display:block}
+nav,section{margin-bottom:20px}section,.card{padding:20px;border:1px solid #2b415f;background:#121f33;border-radius:16px}
+.card{margin:12px 0;background:#0b1728;padding:16px;overflow-wrap:anywhere}
+a{color:#77decc;text-decoration:none}a:hover{text-decoration:underline}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(335px,100%),1fr));gap:16px}
+input,button,select{background:#1e3450;padding:11px;color:inherit;border:1px solid #395071;font:inherit;border-radius:9px;margin:4px 6px 6px 0;max-width:100%}
+input{width:100%;background:#0b1627}button{cursor:pointer}button:hover{border-color:#52d9c5}button:disabled{opacity:.55;cursor:progress}
+.primary{font-weight:bold;background:#54dcc3;color:#08231f}#message,#copied{color:#edbf7c}pre{white-space:pre-wrap;word-break:break-all}
+</style>
+<main>
+<nav><a href="/">← Browser Agent</a>　/　工具与机器人　　 <a target="_blank" href="/monitor">监控调试 ↗</a></nav>
+<h1>工作流工具</h1><p>问一个问题，对比原始信息源和搜索结果。每次调用使用独立浏览器，不复用登录态。</p>
+<section><h2>试问机器人</h2>
+<form id="ask"><input aria-label="问题" id="question" maxlength="120" value="程序员最新有哪些帖子？对比前 5 条">
+<button class="primary" id="go">实时查询</button><button type="button" id="latest">仅查程序员节点</button><button type="button" id="search">仅查开放搜索</button></form>
+<small>支持 1–10 条。此处用关键词选工具，外部智能体可通过 MCP 自主选择。必应只收到固定主题词，不发送你的整段对话。</small>
+<div role="status" id="message"></div><div id="answer" class="grid"></div>
+<button id="copy" hidden>复制机器人回复</button><span id="copied"></span>
+</section>
+<section><h2>发布已完成的工作流</h2><p>默认支持 V2EX 和图书演示站，其他公开站点可在本机 data/tool-sources.json 配置。发布后，MCP 和已连接的单聊机器人可查询实时标题与链接。不公开原始录制、正文、评论或 ERP 数据。</p>
+<div id="flows"></div></section>
+<section><h2>机器人连接</h2><p>仅在本机主动开启时接收单聊文本，不向群聊推送。凭据只保留在本次进程内。发送「帮助」查看可用工具。</p>
+<div class="grid" id="channels"></div>
+<details><summary>个人微信 · 通过腾讯微信插件和 OpenClaw</summary><p>本机需先安装并配置 OpenClaw，使用 <a href="https://github.com/Tencent/openclaw-weixin" target="_blank" rel="noreferrer">腾讯微信插件</a> 完成扫码绑定。然后在 Browser-Agent 目录运行：</p>
+<pre>openclaw channels login --channel openclaw-weixin
+openclaw mcp add browser-agent --command node --arg ./bridge/mcp.js --cwd "%CD%"
+openclaw mcp doctor browser-agent --probe</pre>
+<small>以上在 Windows CMD 中执行。默认控制台端口 18816；微信消息由 OpenClaw 路由，并非在此直接读取个人聊天记录。</small></details></section>
+</main><script>
+const $=id=>document.getElementById(id),el=(tag,s)=>{const n=document.createElement(tag);n.textContent=s;return n};
+async function api(route,data){
+ const r=await fetch('/tools/'+route,{method:data?'POST':'GET',headers:{'Content-Type':'application/json','X-Browser-Agent':'dashboard'},body:data?JSON.stringify(data):undefined});
+ const x=await r.json();if(!r.ok)throw Error(x.error);return x
+}
+let reply='';
+async function ask(body){
+ if($('go').disabled)return;
+ $('go').disabled=true;$('message').textContent='正在读取公开来源…';$('answer').replaceChildren();$('copy').hidden=true;$('copied').textContent='';
+ try{
+  const {result,reply:msg}=await api('call',body);reply=msg;$('copy').hidden=false;
+  $('message').textContent=[result.overlap===null?'':'按原链接重合 '+result.overlap+' 条。新帖看节点，扩展资料看搜索。',...result.warnings].join(' ');
+  for(const p of result.parts){
+   const card=el('div','');card.className='card';
+   const src=el('a',p.label+' ↗');src.href=p.source;src.target='_blank';src.rel='noreferrer';
+   card.append(src,el('small',p.note),el('small','读取时间 '+new Date(p.readAt).toLocaleString()));
+   for(const v of p.items){
+    const a=el('a',v.title);a.href=v.url;a.target='_blank';a.rel='noreferrer';
+    card.append(document.createElement('hr'),a,el('small',v.domain+' · '+(v.published?new Date(v.published).toLocaleString():v.detailVerified?'详情已核验':'未核验发布时间')));
+   }
+   $('answer').append(card)
+  }
+ }catch(e){$('message').textContent=e.message}finally{$('go').disabled=false}
+}
+$('ask').onsubmit=e=>{e.preventDefault();ask({question:$('question').value})};
+$('latest').onclick=()=>ask({name:'programmer_latest',limit:5});$('search').onclick=()=>ask({name:'web_programmer_search',limit:5});
+$('copy').onclick=async()=>{await navigator.clipboard.writeText(reply);$('copied').textContent='已复制'};
+const channelNames={feishu:'飞书 · 自建应用',wecom:'企业微信 · 智能机器人'};
+async function refresh(onlyChannels=false){
+ const d=await api('status');
+ if(!onlyChannels){
+  $('flows').replaceChildren();
+  if(!d.workflows.length)$('flows').textContent='暂无符合条件的公开工作流。';
+  for(const w of d.workflows){
+   const c=el('div','');c.className='card';const on=d.tools.some(t=>t.name===w.name);
+   const toggle=el('button',on?'撤销发布':'发布为工具');
+   toggle.onclick=async()=>{toggle.disabled=true;try{await api('publish',{name:w.name,enable:!on});await refresh()}catch(e){toggle.disabled=false;alert(e.message)}};
+   c.append(el('h3',w.description),el('small',new Date(w.at).toLocaleString()),toggle);
+   if(on){
+    const run=el('button','实时试跑 3 条');
+    run.onclick=()=>{window.scrollTo(0,0);ask({name:w.name,limit:3})};
+    c.append(run,el('small','单聊指令：工具:'+w.name))
+   }
+   $('flows').append(c)
+  }
+ }
+ for(const ch of d.channels){
+  const k=ch.key;
+  if(!$(k)){
+   const c=el('div','');c.className='card';c.id=k;
+   const id=el('input',''),secret=el('input',''),b=el('button',''),state=el('small','');
+   id.placeholder=k==='feishu'?'App ID':'Bot ID';secret.placeholder='Secret';secret.type='password';secret.autocomplete='new-password';
+   b.onclick=async()=>{
+    const payload={key:k,action:b.dataset.active==='1'?'disconnect':'connect',id:id.value.trim(),secret:secret.value.trim()};
+    secret.value='';id.value='';b.disabled=true;state.textContent='请稍候…';
+    try{await api('channel',payload);await refresh(true)}catch(e){state.textContent=e.message}finally{b.disabled=false}
+   };
+   c.append(el('h3',channelNames[k]),el('p',ch.configured?'已检测到本机环境变量，可直接连接。':'请输入机器人凭据。'),id,secret,b,state);$('channels').append(c)
+  }
+  const c=$(k),b=c.querySelector('button');b.dataset.active=ch.active?'1':'0';b.textContent=ch.active?'断开':'连接';
+  for(const n of c.querySelectorAll('input'))n.hidden=ch.active;
+  c.querySelector('small').textContent=ch.state+' · 收到 '+ch.received+' / 已回复 '+ch.replied
+ }
+}
+refresh().catch(e=>$('message').textContent=e.message);setInterval(()=>{if(document.querySelector('[data-active="1"]'))refresh(true).catch(()=>{})},5500);
+</script></html>

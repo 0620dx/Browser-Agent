@@ -1,0 +1,196 @@
+{
+  "schemaVersion": "1.0.0",
+  "workflows": [
+    {
+      "name": "从学员首页进入线下班作业管理并预览第一条作业附件",
+      "purpose": "复现录制中实际观察到的浏览器 UI 流程：打开线下班一览，进入作业管理，查看第一条作业“Text-to-SQL项目面试”的详情并预览附件，随后关闭弹层。流程仅包含读取/预览/关闭操作。",
+      "startUrl": "https://admin.yanquezhihong.cn/home",
+      "evidence": [
+        "manifest.json",
+        "workflows.jsonl#c144b386-2612-4755-a8a6-0cb94c634aaf",
+        "behavior-traces.jsonl#5501243d-813d-4c21-99f3-d54bafdda1ab",
+        "behavior-traces.jsonl#b397a429-d102-45b9-9b65-ccf2bcb2e024",
+        "behavior-traces.jsonl#a9c255de-a2c1-4ead-bdbf-ccd1515b881a",
+        "behavior-traces.jsonl#7d5b5d55-31a7-48ab-af02-38bd377d8fe5",
+        "behavior-traces.jsonl#5d49cbba-1275-43cc-ac3e-8b30f2cbe1a9",
+        "behavior-traces.jsonl#f2c4a4b4-9cc6-40a3-8cdf-876caa559b89",
+        "behavior-traces.jsonl#45d99b30-3817-4662-aa77-5c088a811e91",
+        "behavior-traces.jsonl#a2575ec0-d3b4-43ea-a167-6872d223a374",
+        "behavior-traces.jsonl#73367a96-2a53-48fc-b49b-e3efff1559d1",
+        "behavior-traces.jsonl#9b4fe61d-b552-43cb-8e68-c2a1d31d8995",
+        "pages/1797323954576-83544923-5abd-4a77-a621-a5d44100294c.json",
+        "pages/1797323961436-33016d61-8bad-4910-9c18-dd45a02eec8f.json",
+        "pages/1797323963491-6a637d33-4400-449f-b603-e11260b667f2.json",
+        "pages/1797323973708-1f527ff4-29cc-4290-b9ce-8090cf925739.json",
+        "pages/1797323981013-525a14f9-0a0b-44a8-8f77-072628c3c8e6.json",
+        "pages/1797323988778-4b8756a8-b6b8-46ea-a715-ba48facc9cd3.json"
+      ],
+      "replaySafety": "read_only",
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "selector": "body > div > div > header > div > nav > div:nth-of-type(1)",
+            "tag": "div",
+            "text": "线下班一览"
+          },
+          "expectedOutcome": "浏览器进入 /offline；页面显示“线下班一览”标题以及班级日程、生活剪影、作业管理卡片。不要用 API 请求替代点击。",
+          "evidence": [
+            "behavior-traces.jsonl#5501243d-813d-4c21-99f3-d54bafdda1ab",
+            "pages/1797323961436-33016d61-8bad-4910-9c18-dd45a02eec8f.json"
+          ]
+        },
+        {
+          "action": "navigate",
+          "target": {
+            "url": "https://admin.yanquezhihong.cn/offline"
+          },
+          "expectedOutcome": "录制器随后记录 URL 为 /offline 的 navigation 事件。此步骤用于断言/同步导航结果；实际录制动作是上一步点击，不应把它解释为用户手工输入 URL。",
+          "evidence": [
+            "behavior-traces.jsonl#b397a429-d102-45b9-9b65-ccf2bcb2e024",
+            "pages/1797323961436-33016d61-8bad-4910-9c18-dd45a02eec8f.json"
+          ]
+        },
+        {
+          "action": "click",
+          "target": {
+            "selector": "div > main > div > div:nth-of-type(2) > div.ant-card.ant-card-bordered:nth-of-type(3) > div.ant-card-body > div:nth-of-type(2)",
+            "tag": "div",
+            "text": "点击查看 →"
+          },
+          "expectedOutcome": "浏览器进入 /offline/homework；页面稳定后显示“作业管理”、作业统计和作业列表。卡片具体可访问名称未采集，需结合导航结果断言，不应仅依赖 nth-of-type selector。",
+          "apiEvidence": [
+            "api-captures.jsonl#0a87b34f-f50d-4e19-81a5-2772c3a782be"
+          ],
+          "evidence": [
+            "behavior-traces.jsonl#a9c255de-a2c1-4ead-bdbf-ccd1515b881a",
+            "pages/1797323961436-33016d61-8bad-4910-9c18-dd45a02eec8f.json",
+            "pages/1797323963491-6a637d33-4400-449f-b603-e11260b667f2.json"
+          ]
+        },
+        {
+          "action": "navigate",
+          "target": {
+            "url": "https://admin.yanquezhihong.cn/offline/homework"
+          },
+          "expectedOutcome": "录制器随后记录 URL 为 /offline/homework 的 navigation 事件；等待作业列表数据呈现。记录中先出现占位内容快照，再出现真实作业管理快照，故必须等待“作业管理”标题和统计区域，而非只等待 URL。",
+          "apiEvidence": [
+            "api-captures.jsonl#0a87b34f-f50d-4e19-81a5-2772c3a782be"
+          ],
+          "evidence": [
+            "behavior-traces.jsonl#7d5b5d55-31a7-48ab-af02-38bd377d8fe5",
+            "pages/1797323962749-83840c15-568b-451b-9316-9ca6fe2b922e.json",
+            "pages/1797323963491-6a637d33-4400-449f-b603-e11260b667f2.json"
+          ]
+        },
+        {
+          "action": "click",
+          "target": {
+            "selector": "div.ant-spin-container > ul.ant-list-items > li.ant-list-item:nth-of-type(1) > div > div > div:nth-of-type(1) > div:nth-of-type(2)",
+            "tag": "div",
+            "text": "Text-to-SQL项目面试"
+          },
+          "expectedOutcome": "录制到一次点击第一条作业标题/条目；当前页面 URL 仍为 /offline/homework。随后快照未证明该点击打开详情，不能为该动作添加未观察到的结果。",
+          "evidence": [
+            "behavior-traces.jsonl#5d49cbba-1275-43cc-ac3e-8b30f2cbe1a9",
+            "pages/1797323968790-6710a4cf-abee-4a69-9edf-1cc03561d4be.json"
+          ]
+        },
+        {
+          "action": "click",
+          "target": {
+            "selector": "div.ant-spin-container > ul.ant-list-items > li.ant-list-item:nth-of-type(1) > div > div > div:nth-of-type(1) > div:nth-of-type(2)",
+            "tag": "div",
+            "text": "Text-to-SQL项目面试"
+          },
+          "expectedOutcome": "同一作业标题再次被点击；trace 未关联新 API 请求，页面快照仍处于作业列表。保留该重复动作，不推断它产生了额外业务效果。",
+          "evidence": [
+            "behavior-traces.jsonl#f2c4a4b4-9cc6-40a3-8cdf-876caa559b89",
+            "pages/1797323972487-ddc30189-f3a0-429f-896a-bc8dec9e383c.json"
+          ]
+        },
+        {
+          "action": "click",
+          "target": {
+            "selector": "ul.ant-list-items > li.ant-list-item:nth-of-type(1) > div > div > div.ant-space.css-mncuj7:nth-of-type(2) > div.ant-space-item > button.ant-btn.css-mncuj7",
+            "tag": "button",
+            "type": "button",
+            "text": "查看详情"
+          },
+          "expectedOutcome": "点击第一条作业的“查看详情”后，截图显示背景变暗并出现详情弹层；页面文本抽取未包含弹层内容，因此弹层字段内容 unknown。接口 detail?assignmentId=276 是弱候选证据，不可通过直接调用 API 替代点击。",
+          "apiEvidence": [
+            "api-captures.jsonl#6f60b9e4-425f-49e8-a2cb-bb2aa5d8667a"
+          ],
+          "evidence": [
+            "behavior-traces.jsonl#45d99b30-3817-4662-aa77-5c088a811e91",
+            "pages/1797323973708-1f527ff4-29cc-4290-b9ce-8090cf925739.json",
+            "pages/1797323972830-45d99b30-3817-4662-aa77-5c088a811e91-before.png",
+            "pages/1797323973710-45d99b30-3817-4662-aa77-5c088a811e91-after.png"
+          ]
+        },
+        {
+          "action": "click",
+          "target": {
+            "selector": "div.ant-card.ant-card-small > div.ant-card-body:nth-of-type(2) > div.ant-space.css-mncuj7 > div.ant-space-item:nth-of-type(5) > div.ant-space.css-mncuj7 > div.ant-space-item:nth-of-type(1) > button.ant-btn.css-mncuj7",
+            "tag": "button",
+            "type": "button",
+            "text": "预览附件"
+          },
+          "expectedOutcome": "点击附件预览控件后，截图显示详情弹层上方出现独立的附件预览弹层/预览区域；页面文本抽取未捕获附件正文或文件元数据。预览 API 请求仅为弱候选证据。",
+          "apiEvidence": [
+            "api-captures.jsonl#f948ddfb-200d-4346-aba5-a23d868d03d0"
+          ],
+          "evidence": [
+            "behavior-traces.jsonl#a2575ec0-d3b4-43ea-a167-6872d223a374",
+            "pages/1797323981013-525a14f9-0a0b-44a8-8f77-072628c3c8e6.json",
+            "pages/1797323980222-a2575ec0-d3b4-43ea-a167-6872d223a374-before.png",
+            "pages/1797323981016-a2575ec0-d3b4-43ea-a167-6872d223a374-after.png"
+          ]
+        },
+        {
+          "action": "click",
+          "target": {
+            "selector": "div:nth-of-type(3) > div.ant-modal-root.css-mncuj7 > div.ant-modal-wrap:nth-of-type(2) > div.ant-modal.css-mncuj7 > div:nth-of-type(1) > div.ant-modal-content > button.ant-modal-close",
+            "tag": "button",
+            "type": "button",
+            "accessibleName": "Close"
+          },
+          "expectedOutcome": "关闭最上层附件预览弹层；关闭后的截图仍显示底层作业详情弹层（可见第二层弹窗），页面仍处于 /offline/homework。",
+          "evidence": [
+            "behavior-traces.jsonl#73367a96-2a53-48fc-b49b-e3efff1559d1",
+            "pages/1797323983903-f1ebd6a4-7b8d-4661-b391-e6bbd0b07c64.json",
+            "pages/1797323983135-73367a96-2a53-48fc-b49b-e3efff1559d1-before.png",
+            "pages/1797323983906-73367a96-2a53-48fc-b49b-e3efff1559d1-after.png"
+          ]
+        },
+        {
+          "action": "click",
+          "target": {
+            "selector": "div:nth-of-type(2) > div.ant-modal-root.css-mncuj7 > div.ant-modal-wrap:nth-of-type(2) > div.ant-modal.css-mncuj7 > div:nth-of-type(1) > div.ant-modal-content > button.ant-modal-close",
+            "tag": "button",
+            "type": "button",
+            "accessibleName": "Close"
+          },
+          "expectedOutcome": "再次点击另一个 modal close 控件，关闭剩余的作业详情弹层；之后页面回到作业列表，录制结束仍在 /offline/homework。",
+          "evidence": [
+            "behavior-traces.jsonl#9b4fe61d-b552-43cb-8e68-c2a1d31d8995",
+            "pages/1797323985985-28c190e0-83e1-4b60-afa6-cd7b4d8fcfe1.json",
+            "pages/1797323988778-4b8756a8-b6b8-46ea-a715-ba48facc9cd3.json",
+            "pages/1797323985217-9b4fe61d-b552-43cb-8e68-c2a1d31d8995-before.png",
+            "pages/1797323985987-9b4fe61d-b552-43cb-8e68-c2a1d31d8995-after.png"
+          ]
+        }
+      ],
+      "parameters": [],
+      "unknowns": [
+        "开始快照是首页，但未记录登录动作；当前会话已处于可访问的学员端状态。登录前置步骤、登录方式和认证续期流程均未采集。",
+        "作业管理列表快照显示总作业数 41、待批改 6、已批改 27、待重交 0；这些是本次账号/时点的页面值，不应作为回放时的固定断言。",
+        "第一条作业标题为 Text-to-SQL项目面试，列表显示未提交/已截止；详情接口使用 assignmentId=276。没有独立证据证明页面标题与该 ID 的映射关系，映射来自紧邻详情按钮动作和请求时间的弱关联。",
+        "两次点击作业标题均被记录，但没有观察到它们引发请求或状态变化；回放时是否需要保留这两次点击取决于严格复现录制还是简化业务路径。为忠实复现，当前提案保留两次。",
+        "详情弹层与附件预览弹层的具体层级、内容、关闭顺序存在歧义；两个 Close selector 不同，但关闭行为的语义没有被明确标注。",
+        "页面存在“下载附件”按钮，但录制中没有点击，不应加入此流程；若未来要自动下载，需要单独录制并确认下载副作用/权限。",
+        "请求/响应关联均缺少 CDP initiator/requestId 和响应体，API 引用仅用于诊断/断言，不得替代浏览器 UI 操作。"
+      ]
+    }
+  ]
+}

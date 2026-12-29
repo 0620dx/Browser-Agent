@@ -1,0 +1,14 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"Browser Agent Model Analysis",
+  "type":"object",
+  "required":["schemaVersion","site","apis","pages","actionApiLinks","developerFeedback"],
+  "properties":{
+    "schemaVersion":{"const":"1.0.0"},
+    "site":{"type":"object","required":["origin","summary"],"properties":{"origin":{"type":["string","null"]},"summary":{"type":"string"},"authentication":{"type":"string"}}},
+    "apis":{"type":"array","items":{"type":"object","required":["method","endpoint","purpose","purposeStatus","evidence","confidence"],"properties":{"method":{"type":"string"},"endpoint":{"type":"string"},"purpose":{"type":"string"},"purposeStatus":{"enum":["observed","inferred","unknown"]},"requestParameters":{"type":"array","items":{"type":"object","required":["name","type","requiredness","status"],"properties":{"name":{"type":"string"},"jsonPath":{"type":"string"},"type":{"type":"string"},"requiredness":{"enum":["observed_required","likely_required","unknown"]},"status":{"enum":["observed","inferred","unknown"]},"meaning":{"type":"string"},"evidence":{"type":"array","items":{"type":"string"}}}}},"responseFields":{"type":"array","items":{"type":"object","required":["jsonPath","type","status"],"properties":{"jsonPath":{"type":"string"},"type":{"type":"string"},"status":{"enum":["observed","inferred","unknown"]},"meaning":{"type":"string"},"sensitive":{"type":"boolean"}}}},"authentication":{"type":"array","items":{"enum":["cookie","bearer","csrf_header","custom_header","unknown"]}},"evidence":{"type":"array","items":{"type":"string"}},"unknowns":{"type":"array","items":{"type":"string"}},"confidence":{"type":"number","minimum":0,"maximum":1}}}},
+    "pages":{"type":"array","items":{"type":"object","required":["route","purpose","evidence"],"properties":{"route":{"type":"string"},"purpose":{"type":"string"},"purposeStatus":{"enum":["observed","inferred","unknown"]},"controls":{"type":"array","items":{"type":"object"}},"evidence":{"type":"array","items":{"type":"string"}}}}},
+    "actionApiLinks":{"type":"array","items":{"type":"object","required":["behaviorId","apiIds","strength","reason","evidence"],"properties":{"behaviorId":{"type":"string"},"apiIds":{"type":"array","items":{"type":"string"}},"strength":{"enum":["strong","medium","weak_candidate","none"]},"reason":{"type":"string"},"evidence":{"type":"array","items":{"type":"string"}}}}},
+    "developerFeedback":{"type":"array","items":{"type":"object","required":["impact","issue","recommendation","evidence"],"properties":{"impact":{"enum":["critical","high","medium","low"]},"issue":{"type":"string"},"recommendation":{"type":"string"},"evidence":{"type":"array","items":{"type":"string"}}}}}
+  }
+}
